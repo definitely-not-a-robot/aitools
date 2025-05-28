@@ -94,7 +94,7 @@ const summarizeWebsiteFlow = ai.defineFlow(
 
     if (!output || !output.summary) { 
       return {
-        summary: 'AI failed to generate a summary for the content.',
+        summary: 'No summary available.', // Changed from 'AI failed to generate a summary for the content.'
         toolUsed: true,
       };
     }
