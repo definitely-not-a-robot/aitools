@@ -1,3 +1,4 @@
+
 // This is a server action.
 'use server';
 
@@ -19,6 +20,7 @@ const SummarizeWebsiteInputSchema = z.object({
 export type SummarizeWebsiteInput = z.infer<typeof SummarizeWebsiteInputSchema>;
 
 const SummarizeWebsiteOutputSchema = z.object({
+  titleSummary: z.string().describe('A short, descriptive title for the website content, like "Site Name - Page Topic".'),
   summary: z.string().describe('A concise summary of the website content.'),
   toolUsed: z.boolean().describe('Whether or not an AI tool was used in the process (decision or summarization).'),
 });
@@ -49,17 +51,21 @@ const summarizeContentPrompt = ai.definePrompt({
   },
   output: {
     schema: z.object({
+        titleSummary: z.string().describe('A short, descriptive title for the website content, like "Site Name - Page Topic".'),
         summary: z.string().describe('A concise summary of the provided website content.'),
     })
   },
   prompt: `You are an AI assistant that summarizes website content.
-You have been provided with the text content of a website.
-Please generate a concise summary for the following content from URL: {{{url}}}
+You have been provided with the text content of a website from URL: {{{url}}}
 
 Content:
 {{{content}}}
 
-Provide only the summary in your response.`,
+Based on the content, please provide:
+1. A short, descriptive title for the website (e.g., "Site Name - Page Topic", "GitHub - Project Name").
+2. A concise summary of the website content.
+
+Respond with the title and summary.`,
 });
 
 const summarizeWebsiteFlow = ai.defineFlow(
@@ -73,6 +79,7 @@ const summarizeWebsiteFlow = ai.defineFlow(
 
     if (!websiteContent) {
       return {
+        titleSummary: flowInput.url, // Fallback title
         summary: 'Failed to retrieve website content.',
         toolUsed: false, 
       };
@@ -84,6 +91,7 @@ const summarizeWebsiteFlow = ai.defineFlow(
 
     if (!doSummarize) {
       return {
+        titleSummary: flowInput.url, // Fallback title
         summary: 'Website content is too short to summarize (less than 1000 characters).',
         toolUsed: true, 
       };
@@ -94,12 +102,14 @@ const summarizeWebsiteFlow = ai.defineFlow(
 
     if (!output || !output.summary) { 
       return {
-        summary: 'No summary available.', // Changed from 'AI failed to generate a summary for the content.'
+        titleSummary: output?.titleSummary || flowInput.url, // Use AI title if available, else URL
+        summary: 'No summary available.', 
         toolUsed: true,
       };
     }
 
     return {
+      titleSummary: output.titleSummary || flowInput.url, // Ensure title is present
       summary: output.summary,
       toolUsed: true, 
     };

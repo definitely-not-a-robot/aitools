@@ -43,8 +43,11 @@ export function LinkItem({ link, onDelete, onUpdateSummary }: LinkItemProps) {
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
       <CardHeader>
         <div className="flex justify-between items-start gap-2">
-          <div className="flex-grow min-w-0"> {/* Ensure this container can shrink */}
-            <CardTitle className="text-xl break-words"> {/* Use break-words for long URLs */}
+          <div className="flex-grow min-w-0">
+            <CardTitle className="text-xl break-words">
+              {link.titleSummary}
+            </CardTitle>
+            <CardDescription className="text-sm text-muted-foreground pt-1">
               <a
                 href={link.url}
                 target="_blank"
@@ -52,9 +55,9 @@ export function LinkItem({ link, onDelete, onUpdateSummary }: LinkItemProps) {
                 className="text-primary hover:text-foreground transition-colors flex items-center gap-1.5 group"
               >
                 <span className="truncate group-hover:underline">{link.url}</span>
-                <ExternalLink size={16} className="shrink-0" />
+                <ExternalLink size={14} className="shrink-0" />
               </a>
-            </CardTitle>
+            </CardDescription>
             <CardDescription className="text-xs pt-1">
               Added {formatDistanceToNow(new Date(link.createdAt), { addSuffix: true })}
             </CardDescription>

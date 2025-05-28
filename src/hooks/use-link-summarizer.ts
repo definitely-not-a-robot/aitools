@@ -36,6 +36,7 @@ export function useLinkSummarizer() {
       const jinaUrl = `https://r.jina.ai/${originalUrl}`;
       
       let summaryToStore = "Summarization failed. You can manually edit this summary.";
+      let titleSummaryToStore = originalUrl; // Default title is the URL itself
       let toastTitle = "Summarization Issue";
       let toastDescription = `Could not summarize ${originalUrl}. The link has been added to your list for manual editing.`;
       let toastVariant: 'destructive' | 'default' = 'destructive';
@@ -43,6 +44,8 @@ export function useLinkSummarizer() {
       try {
         const result = await summarizeWebsite({ url: jinaUrl });
         
+        titleSummaryToStore = result.titleSummary || originalUrl; // Use AI title or fallback to URL
+
         const knownFailureMessages = [
           'Failed to retrieve website content.',
           'No summary available.',
@@ -50,13 +53,11 @@ export function useLinkSummarizer() {
         ];
 
         if (result.summary && !knownFailureMessages.includes(result.summary)) {
-          // Successfully summarized
           summaryToStore = result.summary;
           toastTitle = 'Link Summarized';
           toastDescription = `Successfully summarized ${originalUrl}`;
           toastVariant = 'default';
         } else if (result.summary && knownFailureMessages.includes(result.summary)) {
-          // Known failure, use specific message and add link for manual editing
           if (result.summary === 'Failed to retrieve website content.') {
             toastDescription = `Failed to retrieve content for ${originalUrl}. Link added for manual summary.`;
           } else if (result.summary === 'No summary available.') {
@@ -64,19 +65,17 @@ export function useLinkSummarizer() {
           } else if (result.summary === 'Website content is too short to summarize (less than 1000 characters).') {
             toastDescription = `The website content for ${originalUrl} is too short. Link added for manual summary.`;
           }
-          // summaryToStore remains the default failure message
         }
-        // If result.summary is null/undefined, it defaults to the initial failure state
         
       } catch (error) {
         console.error('Error summarizing website:', error);
         toastTitle = 'Error During Summarization';
         toastDescription = `An unexpected error occurred with ${originalUrl}. Link added for manual summary.`;
-        // summaryToStore remains the default failure message
       } finally {
         const newLink: SummarizedLink = {
           id: crypto.randomUUID(),
-          url: originalUrl, // Store the original URL for display
+          url: originalUrl, 
+          titleSummary: titleSummaryToStore,
           summary: summaryToStore,
           createdAt: Date.now(),
         };
@@ -109,6 +108,8 @@ export function useLinkSummarizer() {
   );
 
   const updateSummary = useCallback(
+    // Note: This function only updates the main summary, not the titleSummary.
+    // If titleSummary editing is needed later, this would need adjustment.
     (id: string, newSummary: string) => {
       const updatedLinks = links.map((link) =>
         link.id === id ? { ...link, summary: newSummary, updatedAt: Date.now() } : link
@@ -133,6 +134,8 @@ export function useLinkSummarizer() {
       return;
     }
 
+    // Title summary is not included in the markdown export for simplicity,
+    // as the request was primarily for display.
     const markdownHeader = `# ${listName}\n\n`;
     const markdownBody = links
       .map((link) => `## [${link.url}](${link.url})\n\n${link.summary}\n\n---\n`)
@@ -203,6 +206,7 @@ export function useLinkSummarizer() {
               importedLinks.push({
                 id: crypto.randomUUID(),
                 url: url,
+                titleSummary: url, // Default titleSummary to URL for imported items
                 summary: summary,
                 createdAt: Date.now(),
               });
