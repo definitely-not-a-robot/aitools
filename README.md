@@ -1,6 +1,12 @@
 # AI Tools
 *List of useful AI tools, with AI generated summaries*
 
+## [https://github.com/vostride/agent-qa](https://github.com/vostride/agent-qa)
+
+Agent QA is a source-available framework for evaluating AI agents on repeatable browser and mobile tasks. It captures trajectories and supports pass/fail assertions so teams can reproduce failures and compare agent behavior across runs. The package itself has no software fee for permitted use; configured model, browser, or device providers may charge. Releases use FSL-1.1-ALv2 and convert to Apache-2.0 after two years.
+
+---
+
 ## [https://github.com/DrewThomasson/ebook2audiobook](https://github.com/DrewThomasson/ebook2audiobook)
 
 Ebook2audiobook is a CPU/GPU converter that transforms eBooks into audiobooks, incorporating chapters and metadata. It utilizes AI models like XTTSv2, Bark, and Vits, supports voice cloning, and is compatible with over 1110 languages. The tool offers both a GUI and headless modes, can be run locally or remotely (Hugging Face, Google Colab, Kaggle), and supports multiple eBook formats. Docker images are available for various configurations, including CPU, GPU, and ROCm. The project also provides resources for fine-tuning TTS models and welcomes contributions for improving language support and sentence splitting.
